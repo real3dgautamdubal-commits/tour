@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real 3D Studio — Interactive 3D Tour</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { overflow: hidden; background: #f4f5f7; color: #1f2937; }
+    #canvas-container { width: 100vw; height: 100vh; position: relative; }
+
+    /* Top Bar */
+    .top-bar {
+      position: fixed; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 10; gap: 12px; flex-wrap: wrap;
+    }
+    .pill {
+      pointer-events: auto; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border-radius: 999px; padding: 6px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.3px; color: #111827; }
+    .brand span {
+      font-size: 10px; border: 1px solid #d1d5db; padding: 2px 6px;
+      border-radius: 999px; color: #4b5563; margin-left: 6px; font-weight: 600;
+    }
+
+    /* Mode Buttons */
+    .mode-btn {
+      border: none; background: transparent; padding: 6px 14px; border-radius: 999px;
+      cursor: pointer; font-size: 13px; font-weight: 500; color: #4b5563; transition: 0.2s;
+    }
+    .mode-btn:hover { background: #f3f4f6; color: #111827; }
+    .mode-btn.active { background: #111827; color: #ffffff; }
+
+    /* Right Tools */
+    .tool-btn {
+      border: none; background: transparent; cursor: pointer; font-size: 13px;
+      font-weight: 500; color: #374151; display: flex; align-items: center; gap: 6px;
+      padding: 4px 8px; border-radius: 999px;
+    }
+    .tool-btn.active { background: #2563eb; color: #fff; }
+    input[type="range"] { width: 70px; cursor: pointer; accent-color: #111827; }
+
+    /* Left Floor Selector */
+    .floor-bar {
+      position: fixed; left: 16px; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      border-radius: 999px; padding: 8px 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      display: flex; flex-direction: column; gap: 6px; z-index: 10;
+    }
+    .floor-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+      cursor: pointer; font-size: 12px; font-weight: 600; color: #4b5563; transition: 0.2s;
+    }
+    .floor-btn:hover { background: #f3f4f6; }
+    .floor-btn.active { background: #111827; color: #fff; }
+
+    /* Loader & Info */
+    #loader {
+      position: fixed; inset: 0; background: #f4f5f7; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; z-index: 50; gap: 10px;
+    }
+    #measure-info {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 8px 16px; border-radius: 999px;
+      font-size: 13px; display: none; z-index: 20;
+    }
+    #pano-overlay {
+      position: fixed; inset: 0; background: #111; display: none; z-index: 5;
+      justify-content: center; align-items: center; color: #fff; flex-direction: column;
+    }
+    #pano-overlay img { width: 100%; height: 100%; object-fit: cover; }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <div id="loader">
+    <div style="font-size: 18px; font-weight: 700;">Real 3D Studio</div>
+    <div id="load-text" style="font-size: 13px; color: #6b7280;">Loading exp01.glb... 0%</div>
+  </div>
+
+  <!-- Top Navigation -->
+  <div class="top-bar">
+    <div class="pill">
+      <div class="brand">Real 3D Studio <span>TOURS</span></div>
+    </div>
+
+    <div class="pill">
+      <button class="mode-btn active" onclick="setMode('dollhouse', this)">Dollhouse</button>
+      <button class="mode-btn" onclick="setMode('top', this)">Top view</button>
+      <button class="mode-btn" onclick="setMode('walk', this)">Walk inside</button>
+      <button class="mode-btn" onclick="setMode('360', this)">360°</button>
+    </div>
+
+    <div class="pill">
+      <span>☀️</span>
+      <input type="range" id="sunSlider" min="6" max="19" step="0.5" value="15" />
+      <span id="timeLabel">15:00</span>
+      <span style="color:#d1d5db;">|</span>
+      <button class="tool-btn" id="measureBtn" onclick="toggleMeasure()">📏 Measurements</button>
+      <span style="color:#d1d5db;">|</span>
+      <span id="fileSize" style="color:#6b7280; font-size:12px;">-- MB</span>
+    </div>
+  </div>
+
+  <!-- Left Floor Filter -->
+  <div class="floor-bar">
+    <button class="floor-btn active" onclick="setFloor('ALL', this)">All</button>
+    <button class
