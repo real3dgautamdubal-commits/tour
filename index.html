@@ -82,6 +82,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4f5f7);
@@ -92,17 +93,30 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    // Studio Environment Lighting (Removes pitch-black shadows)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.85;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd1d5db, 1.1));
-    const sunLight = new THREE.DirectionalLight(0xffffff, 2.0);
-    sunLight.position.set(15, 25, 15);
+    // Soft Architectural Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xe5e7eb, 0.9));
+
+    const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.8);
+    sunLight.position.set(20, 30, 20);
     sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
     let modelRoot = null, modelCenter = new THREE.Vector3(), modelSize = new THREE.Vector3();
@@ -113,12 +127,31 @@
 
     loader.load('./exp01.glb', (gltf) => {
       modelRoot = gltf.scene;
-      modelRoot.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+      modelRoot.traverse(c => {
+        if (c.isMesh) {
+          c.castShadow = true;
+          c.receiveShadow = true;
+          if (c.material) {
+            c.material.envMapIntensity = 0.8;
+            c.material.needsUpdate = true;
+          }
+        }
+      });
       scene.add(modelRoot);
+
       const box = new THREE.Box3().setFromObject(modelRoot);
       box.getCenter(modelCenter);
       box.getSize(modelSize);
       const maxDim = Math.max(modelSize.x, modelSize.y, modelSize.z);
+
+      // Fit shadow camera to model size
+      const d = maxDim * 1.2;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.camera.updateProjectionMatrix();
+
       camera.position.set(modelCenter.x + maxDim, modelCenter.y + maxDim * 0.8, modelCenter.z + maxDim);
       controls.target.copy(modelCenter);
       controls.update();
@@ -167,8 +200,8 @@
       const hour = parseFloat(e.target.value);
       document.getElementById('timeLabel').innerText = `${String(Math.floor(hour)).padStart(2, '0')}:${(hour % 1) ? '30' : '00'}`;
       const angle = ((hour - 6) / 13) * Math.PI;
-      sunLight.position.set(Math.cos(angle) * 30, Math.sin(angle) * 30 + 5, 15);
-      sunLight.intensity = Math.max(0.4, Math.sin(angle) * 2.2);
+      sunLight.position.set(Math.cos(angle) * 30, Math.sin(angle) * 30 + 8, 20);
+      sunLight.intensity = Math.max(0.5, Math.sin(angle) * 2.0);
     });
 
     let measuring = false, measurePoints = [], measureLine = null;
