@@ -8,72 +8,24 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { overflow: hidden; background: #f4f5f7; color: #1f2937; }
     #canvas-container { width: 100vw; height: 100vh; position: relative; }
-
-    /* Top Bar */
-    .top-bar {
-      position: fixed; top: 16px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      pointer-events: none; z-index: 10; gap: 12px; flex-wrap: wrap;
-    }
-    .pill {
-      pointer-events: auto; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
-      border-radius: 999px; padding: 6px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-      display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
-    }
-    .brand { font-weight: 700; letter-spacing: 0.3px; color: #111827; }
-    .brand span {
-      font-size: 10px; border: 1px solid #d1d5db; padding: 2px 6px;
-      border-radius: 999px; color: #4b5563; margin-left: 6px; font-weight: 600;
-    }
-
-    /* Mode Buttons */
-    .mode-btn {
-      border: none; background: transparent; padding: 6px 14px; border-radius: 999px;
-      cursor: pointer; font-size: 13px; font-weight: 500; color: #4b5563; transition: 0.2s;
-    }
+    .top-bar { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; gap: 12px; flex-wrap: wrap; }
+    .pill { pointer-events: auto; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-radius: 999px; padding: 6px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+    .brand { font-weight: 700; color: #111827; }
+    .brand span { font-size: 10px; border: 1px solid #d1d5db; padding: 2px 6px; border-radius: 999px; color: #4b5563; margin-left: 6px; }
+    .mode-btn { border: none; background: transparent; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 500; color: #4b5563; transition: 0.2s; }
     .mode-btn:hover { background: #f3f4f6; color: #111827; }
-    .mode-btn.active { background: #111827; color: #ffffff; }
-
-    /* Right Tools */
-    .tool-btn {
-      border: none; background: transparent; cursor: pointer; font-size: 13px;
-      font-weight: 500; color: #374151; display: flex; align-items: center; gap: 6px;
-      padding: 4px 8px; border-radius: 999px;
-    }
+    .mode-btn.active { background: #111827; color: #fff; }
+    .tool-btn { border: none; background: transparent; cursor: pointer; font-size: 13px; font-weight: 500; color: #374151; padding: 4px 8px; border-radius: 999px; }
     .tool-btn.active { background: #2563eb; color: #fff; }
     input[type="range"] { width: 70px; cursor: pointer; accent-color: #111827; }
-
-    /* Left Floor Selector */
-    .floor-bar {
-      position: fixed; left: 16px; top: 50%; transform: translateY(-50%);
-      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
-      border-radius: 999px; padding: 8px 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-      display: flex; flex-direction: column; gap: 6px; z-index: 10;
-    }
-    .floor-btn {
-      width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
-      cursor: pointer; font-size: 12px; font-weight: 600; color: #4b5563; transition: 0.2s;
-    }
-    .floor-btn:hover { background: #f3f4f6; }
+    .floor-bar { position: fixed; left: 16px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.92); border-radius: 999px; padding: 8px 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 6px; z-index: 10; }
+    .floor-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; cursor: pointer; font-size: 12px; font-weight: 600; color: #4b5563; }
     .floor-btn.active { background: #111827; color: #fff; }
-
-    /* Loader & Info */
-    #loader {
-      position: fixed; inset: 0; background: #f4f5f7; display: flex; flex-direction: column;
-      justify-content: center; align-items: center; z-index: 50; gap: 10px;
-    }
-    #measure-info {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #111827; color: #fff; padding: 8px 16px; border-radius: 999px;
-      font-size: 13px; display: none; z-index: 20;
-    }
-    #pano-overlay {
-      position: fixed; inset: 0; background: #111; display: none; z-index: 5;
-      justify-content: center; align-items: center; color: #fff; flex-direction: column;
-    }
+    #loader { position: fixed; inset: 0; background: #f4f5f7; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 50; gap: 10px; }
+    #measure-info { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 13px; display: none; z-index: 20; }
+    #pano-overlay { position: fixed; inset: 0; background: #111; display: none; z-index: 5; justify-content: center; align-items: center; color: #fff; flex-direction: column; }
     #pano-overlay img { width: 100%; height: 100%; object-fit: cover; }
   </style>
-
   <script type="importmap">
     {
       "imports": {
@@ -84,25 +36,19 @@
   </script>
 </head>
 <body>
-
   <div id="loader">
     <div style="font-size: 18px; font-weight: 700;">Real 3D Studio</div>
     <div id="load-text" style="font-size: 13px; color: #6b7280;">Loading exp01.glb... 0%</div>
   </div>
 
-  <!-- Top Navigation -->
   <div class="top-bar">
-    <div class="pill">
-      <div class="brand">Real 3D Studio <span>TOURS</span></div>
-    </div>
-
+    <div class="pill"><div class="brand">Real 3D Studio <span>TOURS</span></div></div>
     <div class="pill">
       <button class="mode-btn active" onclick="setMode('dollhouse', this)">Dollhouse</button>
       <button class="mode-btn" onclick="setMode('top', this)">Top view</button>
       <button class="mode-btn" onclick="setMode('walk', this)">Walk inside</button>
       <button class="mode-btn" onclick="setMode('360', this)">360°</button>
     </div>
-
     <div class="pill">
       <span>☀️</span>
       <input type="range" id="sunSlider" min="6" max="19" step="0.5" value="15" />
@@ -114,7 +60,157 @@
     </div>
   </div>
 
-  <!-- Left Floor Filter -->
   <div class="floor-bar">
     <button class="floor-btn active" onclick="setFloor('ALL', this)">All</button>
-    <button class
+    <button class="floor-btn" onclick="setFloor('FF', this)">FF</button>
+    <button class="floor-btn" onclick="setFloor('GF', this)">GF</button>
+  </div>
+
+  <div id="measure-info">Click two points on the model to measure distance</div>
+  <div id="pano-overlay">
+    <img id="pano-img" src="360.jpg" onerror="this.style.display='none'; document.getElementById('pano-msg').style.display='block';" />
+    <div id="pano-msg" style="display:none; text-align:center; padding:20px;">
+      <h3>360° Panorama Mode</h3>
+      <p style="color:#9ca3af; margin-top:8px;">Folder mein <b>360.jpg</b> upload karne par yahan 360° view dikhega.</p>
+    </div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf4f5f7);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(15, 15, 15);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd1d5db, 1.1));
+    const sunLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    sunLight.position.set(15, 25, 15);
+    sunLight.castShadow = true;
+    scene.add(sunLight);
+
+    let modelRoot = null, modelCenter = new THREE.Vector3(), modelSize = new THREE.Vector3();
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+
+    loader.load('./exp01.glb', (gltf) => {
+      modelRoot = gltf.scene;
+      modelRoot.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+      scene.add(modelRoot);
+      const box = new THREE.Box3().setFromObject(modelRoot);
+      box.getCenter(modelCenter);
+      box.getSize(modelSize);
+      const maxDim = Math.max(modelSize.x, modelSize.y, modelSize.z);
+      camera.position.set(modelCenter.x + maxDim, modelCenter.y + maxDim * 0.8, modelCenter.z + maxDim);
+      controls.target.copy(modelCenter);
+      controls.update();
+      document.getElementById('loader').style.display = 'none';
+    }, (xhr) => {
+      if (xhr.total > 0) {
+        document.getElementById('load-text').innerText = `Loading exp01.glb... ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
+        document.getElementById('fileSize').innerText = `${(xhr.total / (1024 * 1024)).toFixed(1)} MB`;
+      }
+    }, (err) => {
+      document.getElementById('load-text').innerText = 'Error loading exp01.glb';
+      console.error(err);
+    });
+
+    window.setMode = (mode, btn) => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pano-overlay').style.display = (mode === '360') ? 'flex' : 'none';
+      if (!modelRoot) return;
+      const maxDim = Math.max(modelSize.x, modelSize.y, modelSize.z);
+      if (mode === 'dollhouse') {
+        camera.position.set(modelCenter.x + maxDim, modelCenter.y + maxDim * 0.8, modelCenter.z + maxDim);
+        controls.target.copy(modelCenter);
+      } else if (mode === 'top') {
+        camera.position.set(modelCenter.x, modelCenter.y + maxDim * 1.6, modelCenter.z + 0.01);
+        controls.target.copy(modelCenter);
+      } else if (mode === 'walk') {
+        camera.position.set(modelCenter.x, modelCenter.y - modelSize.y * 0.25 + 1.6, modelCenter.z + 2);
+        controls.target.set(modelCenter.x, modelCenter.y - modelSize.y * 0.25 + 1.6, modelCenter.z);
+      }
+      controls.update();
+    };
+
+    window.setFloor = (floor, btn) => {
+      document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (!modelRoot) return;
+      modelRoot.traverse(obj => {
+        const name = obj.name.toUpperCase();
+        if (floor === 'ALL') obj.visible = true;
+        else if (name.includes('GF') || name.includes('FF') || name.includes('ROOF')) obj.visible = name.includes(floor);
+      });
+    };
+
+    document.getElementById('sunSlider').addEventListener('input', (e) => {
+      const hour = parseFloat(e.target.value);
+      document.getElementById('timeLabel').innerText = `${String(Math.floor(hour)).padStart(2, '0')}:${(hour % 1) ? '30' : '00'}`;
+      const angle = ((hour - 6) / 13) * Math.PI;
+      sunLight.position.set(Math.cos(angle) * 30, Math.sin(angle) * 30 + 5, 15);
+      sunLight.intensity = Math.max(0.4, Math.sin(angle) * 2.2);
+    });
+
+    let measuring = false, measurePoints = [], measureLine = null;
+    const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+    const measureInfo = document.getElementById('measure-info');
+
+    window.toggleMeasure = () => {
+      measuring = !measuring;
+      document.getElementById('measureBtn').classList.toggle('active', measuring);
+      measureInfo.style.display = measuring ? 'block' : 'none';
+      measurePoints = [];
+      if (measureLine) { scene.remove(measureLine); measureLine = null; }
+      measureInfo.innerText = 'Click two points on the model to measure distance';
+    };
+
+    renderer.domElement.addEventListener('click', (e) => {
+      if (!measuring || !modelRoot) return;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObject(modelRoot, true);
+      if (hits.length > 0) {
+        measurePoints.push(hits[0].point.clone());
+        if (measurePoints.length === 2) {
+          const dist = measurePoints[0].distanceTo(measurePoints[1]);
+          if (measureLine) scene.remove(measureLine);
+          measureLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(measurePoints), new THREE.LineBasicMaterial({ color: 0x2563eb }));
+          scene.add(measureLine);
+          measureInfo.innerText = `Distance: ${dist.toFixed(2)} meters`;
+          measurePoints = [];
+        }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+    animate();
+  </script>
+</body>
+</html>
